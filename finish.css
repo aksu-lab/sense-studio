@@ -1,0 +1,39 @@
+#results .agreement{display:block;width:fit-content;margin-top:8px;font-size:11px;font-weight:650;color:#85f8cd;padding:4px 9px;border-radius:20px;background:#48edaf11}
+.comparison .phaseTable{table-layout:fixed;width:100%;min-width:0;border-collapse:collapse}
+.comparison .phaseTable :is(td,th){padding:9px 5px;text-align:left;font:500 12px Manrope;min-width:0;width:auto;white-space:normal;overflow-wrap:anywhere;border-bottom:1px solid #ffffff14}
+.phaseTable .yes{color:#69ffbb}.phaseTable .other{color:#fac59d}
+#family{display:none}
+:is(#familyButton,#compareWithButton){display:flex;justify-content:space-between;align-items:center;gap:18px;min-height:42px;padding:10px 18px;font-weight:600;max-width:100%}
+:is(#familyButton,#compareWithButton):after{content:'';width:7px;height:7px;border:solid #78f7bc;border-width:0 1.6px 1.6px 0;transform:translateY(-2px) rotate(45deg);transition:transform .24s}
+:is(#familyButton,#compareWithButton)[aria-expanded=true]:after{transform:translateY(2px) rotate(225deg)}
+:is(#familyButton,#compareWithButton):is(.filtered,[aria-expanded=true]){color:#94ffd1;border-color:#50cc93;background:#092218}
+:is(#families,#comparisons){position:fixed;inset:auto;margin:0;width:min(262px,94vw);padding:7px;border:1px solid #70efad50;border-radius:22px;background:linear-gradient(145deg,#10251dee,#040c09fa);backdrop-filter:blur(24px);box-shadow:0 18px 48px #000b,0 0 30px #14f89012;scrollbar-width:thin;scrollbar-color:#49876c transparent;overscroll-behavior:contain}
+:is(#families,#comparisons):popover-open{animation:appearMenu .17s ease-out}
+:is(#families,#comparisons) button{display:flex;align-items:center;gap:12px;width:100%;min-height:40px;padding:10px 14px;border:0;background:transparent;color:#daeae3;border-radius:14px;translate:none;box-shadow:none}
+:is(#families,#comparisons) button:before{content:'';width:6px;height:6px;border-radius:50%;background:#608677}
+:is(#families,#comparisons) button:is(:hover,:focus-visible){background:#b4ffdc14;outline-offset:-2px}
+:is(#families,#comparisons) button[aria-checked=true]{background:#45ffae1c;color:#8cffcb}
+:is(#families,#comparisons) button[aria-checked=true]:before{background:#75ffc1;box-shadow:0 0 10px #41ffab}
+:is(#families,#comparisons) button[aria-checked=true]:after{content:'✓';margin-left:auto}
+@keyframes appearMenu{from{opacity:0;transform:translateY(4px)}}
+@media(prefers-reduced-motion:reduce){:is(#families,#comparisons):popover-open{animation:none}}
+#moreMatches:not([hidden]){display:block;margin:14px auto 0;color:#9cfed0}
+#swipeHint{display:none}
+@media(min-width:631px){#results:not(.allMatches) article:nth-child(n+7){display:none}}
+@media(min-width:631px) and (max-width:900px){#results{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:630px){#moreMatches:not([hidden]){display:none}#swipeHint:not(:empty){display:block;text-align:center;margin-top:6px;color:#99c4ad}}
+#list>div:hover,#list .step button:enabled:hover{translate:none}
+#reference:not([hidden]){display:flex;align-items:center;gap:8px;margin-top:16px;padding:5px;border:1px solid #65f8af59;border-radius:20px;background:linear-gradient(112deg,#123326,#06110c)}
+#inspectPin{flex:1;text-align:left;background:none;border:0;color:#a6fbd3;font-weight:650;overflow-wrap:anywhere}
+#unpin{font-size:19px;padding:5px 13px}
+#content .pinAction{background:#123527;color:#aeffdb}
+#content .links{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
+#content .links a{padding:10px 12px;border:1px solid #42785d;border-radius:20px;text-decoration:none;font-size:13px}
+#content .links a:hover{background:#16402e}
+#content .comparison{margin:18px 0}
+#notice{pointer-events:none}
+#results article{touch-action:manipulation}
+#compareWithButton{width:100%;text-align:left;overflow-wrap:anywhere}
+#compareWithButton:after{flex:none}
+#comparisons button{overflow-wrap:anywhere;text-align:left}
+#comparisons button:before{flex:none}

@@ -1,0 +1,185 @@
+/* Collector edition. Each card uses the palette of its rarity. */
+#findsTab,#odds,.rankBadge,.catalogFind,#gameToggle{display:inline-flex;align-items:center;justify-content:center;gap:7px}
+#findsTab{color:#ffe5a7;border-color:#675839;background:linear-gradient(115deg,#231e12,#0b100b)}
+#findsTab.solid,#findsTab:hover,#odds:hover{border-color:#e4c378;box-shadow:0 0 18px #ffcf631d}
+#pendingMark{display:grid;place-items:center;min-width:18px;padding:2px 4px;font-size:10px;border-radius:20px;background:#ffe8b0;color:#231704}
+#studioBar{display:grid;grid-template-columns:minmax(0,1fr) max-content minmax(0,1fr);gap:9px}
+#studioBar #trials{position:static;justify-self:start}
+#odds{justify-self:end;color:#f5d894;border-color:#664f25;background:#1a190f;font-size:11px;padding:8px 11px;gap:5px}
+#odds svg,#findsTab svg{width:16px;height:16px}
+#odds.noLuck{background:none;color:var(--muted);border-color:var(--line)}
+#finds{padding-top:32px}
+.vaultHeader{display:grid;grid-template-columns:1.15fr 1fr;gap:24px;align-items:center;padding:22px 0 32px}
+.vaultOverline,.maker,.wishActive small:first-child{font-size:11px;font-weight:650;letter-spacing:.16em;text-transform:uppercase}
+.vaultOverline{color:#aed9c3}
+#finds h1{font-size:clamp(34px,3.8vw,52px);margin-top:7px}
+#vaultIntro{font-size:15px;color:#c1d5ca;margin:10px 0 21px}
+.vaultButtons,.findModes,.vaultTools,#collectionsFilter,.vaultFoot,.relicActions,.relicMeta{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+#vaultShuffle{display:flex;align-items:center;gap:9px}
+#vaultShuffle svg{width:17px}
+#wishSlot{width:100%;min-width:0}
+.wishActive,.wishEmpty{display:flex;isolation:isolate;align-items:center;border:1px solid #83672d88;border-radius:26px;background:radial-gradient(ellipse at 90% 15%,#73572544,transparent 65%),linear-gradient(115deg,#16170f,#090d09);padding:26px;min-height:208px;overflow:hidden}
+.wishEmpty p{max-width:29ch;font-size:13px;margin:9px 0 17px;color:#dbd8c8}
+.wishEmpty h3{font-size:23px}
+.wishEmpty button,.wishChange{border-color:#70613e;color:#ffe4a8;background:#ffdb8212;font-size:12px}
+.wishFan{width:36%;margin-left:auto;position:relative;display:grid;place-items:center;isolation:isolate;flex:none}
+.wishFan div{grid-area:1/1;display:grid;place-items:center;width:clamp(65px,8vw,105px);aspect-ratio:.72;border-radius:15px;border:1px solid var(--rare);box-shadow:0 10px 30px #000b,inset 0 0 23px #fff1;background:repeating-radial-gradient(circle,#fff1 0 1px,transparent 1px 5px),linear-gradient(150deg,color-mix(in srgb,var(--rare) 42%,#041008),#14140b 65%);transform-origin:center 85%;transform:rotate(-30deg) translateX(-15%);color:var(--rare)}
+.wishFan div:nth-child(2){transform:rotate(32deg) translateX(16%)}
+.wishFan div:last-child{transform:translateY(-8%) rotate(5deg)}
+.wishFan svg{width:44%;stroke:currentColor;fill:#181409;stroke-width:1.05;filter:drop-shadow(0 0 12px currentColor)}
+.wishActive{background:radial-gradient(ellipse at left,color-mix(in srgb,var(--rare) 15%,transparent),transparent 75%),#070d0a;border-color:color-mix(in srgb,var(--rare) 45%,transparent);gap:22px;padding:20px}
+#wishSlot .wishImage{overflow:visible;border:none;background:none;flex:none;width:36%;padding:0}
+#wishSlot .relicArt{height:160px;width:100%;max-width:100%;margin:0}
+.wishActive h3{font-size:clamp(18px,2.1vw,28px);margin:7px 0;overflow-wrap:anywhere}
+.wishActive small{display:block;color:var(--rare);font-size:12px}
+.wishActive span{font-size:13px;color:#d9e8e1;display:block;margin-bottom:8px}
+.wishChange{border:none;background:none;color:#b8daca;padding:5px 12px 0 0}
+#tiers{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;padding-bottom:24px}
+#tiers button{position:relative;display:flex;align-items:center;justify-content:space-between;gap:5px;flex-wrap:wrap;padding:16px;border-radius:16px;color:var(--rare);background:linear-gradient(125deg,color-mix(in srgb,var(--rare) 9%,#050b08),#060b08);border-color:color-mix(in srgb,var(--rare) 24%,transparent)}
+#tiers button:where(:hover,[aria-pressed=true]),#tiers button[aria-pressed=true]{border-color:var(--rare);box-shadow:inset 0 0 20px color-mix(in srgb,var(--rare) 12%,transparent)}
+#tiers small{font-size:11px;white-space:nowrap;font-weight:600}
+#tiers .rankBadge{font-size:13px}
+.rankBadge{color:var(--rare);font-weight:680;letter-spacing:.015em;font-size:12px;gap:5px}
+.rankBadge svg,.cardStatus svg{width:16px!important;height:16px!important;fill:none;stroke:currentColor;stroke-width:1.6;filter:drop-shadow(0 0 5px color-mix(in srgb,currentColor 40%,transparent))}
+.vaultTools,.vaultFoot{justify-content:space-between}
+.vaultTools{padding-top:21px;border-top:1px solid #244737}
+#findSearch{width:min(360px,100%);height:43px;padding-inline:19px}
+#collectionsFilter{margin:14px 0 20px;gap:7px}
+#collectionsFilter button,.vaultFoot button{font-size:12px;padding:8px 13px;color:#bed3c7}
+#collectionsFilter [aria-pressed=true]{color:var(--mint)}
+#findList{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.findCard{position:relative;display:flex;align-items:center;flex-direction:column;border-radius:24px;padding:17px 18px 22px;overflow:hidden;isolation:isolate;color:#f6faf8;border-color:color-mix(in srgb,var(--rare) 26%,#040c08);background:radial-gradient(ellipse at 50% 40%,color-mix(in srgb,var(--rare) 11%,transparent),transparent 72%),linear-gradient(150deg,#0e1812,#040706)}
+.findCard:hover,.findCard.owned{border-color:color-mix(in srgb,var(--rare) 70%,black);box-shadow:inset 0 0 28px color-mix(in srgb,var(--rare) 9%,transparent)}
+.findCard.owned:after{content:'';position:absolute;inset:auto 10% -30px;width:80%;background:var(--rare);height:30px;filter:blur(20px);opacity:.28;pointer-events:none}
+.relicMeta{width:100%;justify-content:space-between;gap:2px}
+.cardStatus{color:#9baea5;font-size:11px}
+.owned .cardStatus,.cardStatus:not(:has(svg)){color:var(--rare)}
+.findCard .maker,.relic .maker{color:var(--rare);letter-spacing:.13em;overflow-wrap:anywhere;max-width:100%;font-size:10px}
+.findCard strong{font-size:20px;font-weight:650;letter-spacing:-.03em;line-height:1.25;margin:6px 0 10px;overflow-wrap:anywhere;max-width:100%}
+.findCard>small{margin-top:auto;font-size:11px;color:#aec1b6}
+.findCard:not(.owned) .relicArt>svg{opacity:.73;filter:saturate(.6)}
+.relicArt{display:grid;place-items:center;position:relative;height:184px;width:100%;max-width:240px;margin:8px auto 13px;isolation:isolate;pointer-events:none}
+.relicArt:before{content:'';position:absolute;height:96%;aspect-ratio:1;border:1px solid color-mix(in srgb,var(--rare) 25%,transparent);border-radius:50%;background:repeating-conic-gradient(color-mix(in srgb,var(--rare) 30%,transparent) 0 .45deg,transparent .6deg 6deg),radial-gradient(circle,var(--rare),transparent 68%);mask:radial-gradient(circle,#0008 5%,#0002 56%,#000 65%,#0002 70%);z-index:-1}
+.relicArt:after{content:'';position:absolute;inset:auto 14% 6%;height:7%;border-radius:50%;background:var(--rare);opacity:.26;filter:blur(11px);z-index:-1}
+.relicArt>svg{height:90%;width:87%;position:absolute;filter:drop-shadow(0 5px 8px #000a)}
+.relicStars{position:absolute;height:100%;aspect-ratio:1}
+.relicStars i{position:absolute;width:8px;height:8px;display:grid;place-items:center}
+.relicStars i:nth-child(3n){scale:1.55}
+.relicStars i:nth-child(3n+1){scale:.65}
+.relicStars i svg{width:100%!important;height:100%!important;fill:var(--rare)!important;stroke:none!important;filter:drop-shadow(0 0 5px var(--rare))}
+#findTotal{margin-left:auto;color:#adbfba;font-size:12px}
+#collectionsFilter{scroll-margin-top:16px}
+#findPages{display:flex;align-items:center;justify-content:center;gap:14px;color:#b8cfc4;font-size:13px;margin:26px auto 8px}
+#findPages button{font-size:18px;padding:8px 14px}
+#findPages label{display:flex;align-items:center;gap:9px}
+#findPage{width:3.6em;appearance:textfield;font-size:16px;text-align:center;padding:8px 0}
+#findPage::-webkit-inner-spin-button,#findPage::-webkit-outer-spin-button{appearance:none;margin:0}
+.vaultEmpty{grid-column:1/-1;text-align:center;padding:42px}
+.vaultFoot{margin-top:32px;font-size:12px;color:var(--muted)}
+.catalogFind{margin-top:10px;color:var(--rare);background:none;font-size:12px;padding:6px 11px;border-color:color-mix(in srgb,var(--rare) 36%,transparent)}
+.catalogFind span:last-child{color:#c4d5ca}
+#modal:has(.relic){width:min(440px,94vw);background:#050a08;overflow-x:hidden}
+#modal:has(.relic)>.row{background:#050a08f5;margin:0;padding:14px 0}
+#modal:has(.relic) #heading{font-size:17px}
+.relic{text-align:center;background:radial-gradient(ellipse 75% 290px at 50% 130px,color-mix(in srgb,var(--rare) 16%,transparent),transparent);padding:18px 23px 0;margin-inline:-23px}
+.relic .relicArt{height:clamp(140px,26dvh,245px);margin:0 auto 8px}
+.relic h3{font-size:clamp(25px,3.2vw,34px);line-height:1.15;margin:7px auto;letter-spacing:-.04em;text-wrap:balance}
+.relicDate{padding-bottom:14px;display:block}
+.relicActions{justify-content:center}
+.relicActions button{flex:auto}
+.relicActions .take{color:#041509;border:1px solid var(--rare);background:linear-gradient(110deg,color-mix(in srgb,var(--rare) 65%,white),var(--rare));font-size:14px;font-weight:750;padding:12px 18px;box-shadow:0 5px 22px color-mix(in srgb,var(--rare) 15%,transparent)}
+.relicNotes{margin-top:19px;border-block:1px solid #213b2d;padding:5px 0;text-align:left}
+.relicNotes p{font-size:13px;line-height:1.65;margin:10px 0;overflow-wrap:anywhere}
+.relicNotes b{color:var(--rare)}
+.relic .links{justify-content:center}
+.relic .browse{margin-top:16px;border:0;background:none;color:#a6f1c7}
+.relic .studyHint{font-size:12px;margin:12px 0}
+.relic .memoryAlert{color:#ffcca4}
+#gameToggle{width:100%;justify-content:space-between;text-align:left;border-radius:14px}
+#gameToggle span{padding:3px;background:#456154;border-radius:25px;width:34px;flex:none}
+#gameToggle span:after{content:'';display:block;width:14px;height:14px;border-radius:50%;background:white}
+#gameToggle[aria-checked=true] span{background:var(--mint)}
+#gameToggle[aria-checked=true] span:after{margin-left:auto;background:#053a20}
+#gameSummary{color:#a7f8cc;font-size:13px;margin:14px 0}
+.probabilities>div{display:grid;grid-template-columns:1fr 1fr auto;padding:10px 0;border-bottom:1px solid #213c2c;align-items:center}
+.probabilities strong{font-size:13px}
+#content [data-go-album].primary{display:block;margin-top:16px}
+@media(prefers-reduced-motion:no-preference){
+ .arriving .relicArt>svg{animation:obtain .84s cubic-bezier(.15,.83,.16,1.12)}
+ .arriving .relicArt:before{animation:burst 1.1s cubic-bezier(.17,.8,.18,1)}
+ .relic .relicStars i,.findCard:hover .relicStars i{animation:twinkle 2.4s ease-in-out infinite alternate;animation-delay:var(--delay)}
+ .findCard .relicArt>svg{transition:scale .36s ease}
+ .findCard:hover .relicArt>svg{scale:1.06}
+}
+@keyframes obtain{from{transform:translateY(35px) scale(.5);opacity:0}to{transform:none;opacity:1}}
+@keyframes burst{from{transform:scale(.3) rotate(-45deg);opacity:0}to{transform:scale(1) rotate(0deg);opacity:1}}
+@keyframes twinkle{0%,30%{opacity:.26}100%{opacity:1}}
+@media(max-width:1110px){
+ #findList{grid-template-columns:repeat(3,minmax(0,1fr))}
+ #tiers button{flex-direction:column;align-items:flex-start;padding:12px}
+ #studioBar{gap:7px}
+ #odds{font-size:10px;padding:7px}
+}
+@media(max-width:860px){
+ .vaultHeader{grid-template-columns:1fr;gap:16px;padding-top:0}
+ #finds{padding-top:24px}
+ .wishActive,.wishEmpty{min-height:156px;padding:18px}
+ .wishFan div{width:68px}
+ #findList{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+ #findSearch{width:100%;font-size:16px}
+}
+@media(max-width:720px){
+ #findsTab{padding-inline:10px;gap:4px}
+ #tiers{gap:5px;padding-bottom:18px}
+ #tiers button{padding:10px 2px;align-items:center;border-radius:12px}
+ #tiers .rankBadge{font-size:11px;flex-direction:column;gap:5px}
+ #tiers small{font-size:10px}
+ #collectionsFilter{gap:6px}
+ #collectionsFilter button,.findModes button{font-size:12px;padding:8px 11px}
+ .findModes{gap:5px}
+ .relic{margin-inline:-16px;padding-inline:16px}
+ .findCard{padding:13px 10px 16px}
+ .findCard strong{font-size:17px}
+ .findCard .relicArt{height:138px}
+ .findCard .rankBadge{font-size:10px}
+ .relicMeta small{font-size:11px}
+}
+@media(max-width:545px){
+ header{height:auto;display:grid;grid-template-columns:1fr auto auto;gap:10px 6px;padding:15px 0 11px}
+ header b{grid-column:1/3;grid-row:1;align-self:center;font-size:20px}
+ nav{display:contents}
+ header #sound{grid-column:3;grid-row:1;justify-self:end;width:31px;height:31px}
+ header #lab,header #gallery,header #findsTab{grid-row:2;font-size:12px;padding:8px 12px}
+ header{grid-template-columns:.75fr 1fr 1.13fr}
+ #findsTab svg{width:14px;height:14px}
+ #pendingMark{min-width:15px;font-size:9px;padding:1px 2px}
+ .wishEmpty,.wishActive{gap:10px;padding:15px}
+ .wishEmpty p{font-size:12px;max-width:25ch}
+ .wishEmpty h3{font-size:19px}
+ .wishActive small:first-child{letter-spacing:.08em;font-size:10px}
+ .wishFan{margin-right:4px}
+ .wishFan div{width:55px;aspect-ratio:.69;border-radius:10px}
+ #wishSlot .relicArt{height:120px}
+ #tiers .rankBadge{font-size:10px;letter-spacing:0}
+ #tiers small{font-size:9px}
+ .findCard .relicArt{height:116px}
+ .findCard .maker{font-size:9px;letter-spacing:.08em}
+ .findCard strong{font-size:16px}
+ .findCard>small{font-size:10px}
+ .findCard .cardStatus:not(:has(svg)){font-size:10px}
+ #findList{gap:9px}
+ .findCard.owned .relicMeta{justify-content:center}
+ .findCard.owned .cardStatus{width:100%}
+ .vaultEmpty{padding:26px 8px}
+ .relicActions button{font-size:12px;padding-inline:10px}
+ .relicActions .take{font-size:13px}
+}
+@media(max-width:370px){
+ #findsTab svg{display:none}
+ #tiers .rankBadge{font-size:9px}
+ #studioBar{gap:6px}
+ #odds{padding:7px 6px}
+ .findModes button{padding:8px;font-size:11px}
+ .findCard .relicArt{height:102px}
+ .findCard{padding-inline:8px}
+}

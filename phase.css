@@ -1,0 +1,27 @@
+#sound{display:grid;place-items:center;width:38px;height:38px;border-radius:50%;padding:0}
+#sound svg{width:18px;height:18px}
+#sound[aria-pressed=true] .muted,#sound[aria-pressed=false] .waves{display:none}
+#sound[aria-pressed=false]{color:#98a99f;border-color:#37493c}
+#blend{max-height:374px;margin:12px 0;scroll-padding-top:34px}
+.layer{--tone:#8ef8bc;padding-bottom:7px}
+.layer1{--tone:#ffbeac}.layer2{--tone:#edcf8e}.layer3{--tone:#c6c6d9}
+.layerTop{display:flex;align-items:center;gap:8px;position:sticky;top:0;z-index:1;background:linear-gradient(100deg,color-mix(in srgb,var(--tone) 11%,#020503),#07110d);border-radius:11px;padding:4px 6px 4px 11px;color:var(--tone);font-size:13px;min-height:33px}
+.layerTop b{margin-left:auto;font-weight:600;white-space:nowrap;font-variant-numeric:tabular-nums}
+.layerTop small{font-size:11px;color:#b7c9bd}
+.layerTop button{border-radius:50%;height:25px;width:25px;padding:0;line-height:20px;font-size:17px;border:none;background:#ffffff0b;color:inherit}
+#blend .layer .row{padding:4px 2px 4px 7px;border-color:#12251b}
+#blend .layer .row:last-child{border:0}
+#blend .notePhase{display:flex;align-items:center;background:none;border:0;text-align:left;color:#edf8ee;font-size:14px;padding:5px 0;min-width:0;overflow-wrap:anywhere;box-shadow:none}
+.notePhase i{flex:none;width:9px;height:9px}
+#blend .notePhase:hover{color:var(--tone);translate:none;text-decoration:underline;text-underline-offset:4px}
+.emptyPhase,.phaseChoice{display:flex;width:100%;margin-bottom:8px;justify-content:space-between}
+#glass .floatTool{transform-origin:130px 49px}
+@media(prefers-reduced-motion:no-preference){
+#glass .floatTool{animation:hoverTool 4.8s ease-in-out infinite alternate}
+#glass .bead{transform-origin:130px 49px;animation:bead 2.4s ease-in-out infinite alternate}
+}
+@keyframes hoverTool{0%{transform:translate(-5px,-3px) rotate(-5deg)}52%{transform:translate(1px,4px) rotate(3deg)}100%{transform:translate(5px,-2px) rotate(-2deg)}}
+@keyframes bead{from{transform:scale(.62)}to{transform:scale(1)}}
+@media(max-width:1100px){.layerTop small{display:none}}
+@media(max-width:630px){#blend{max-height:358px}#sound{width:32px;height:32px}#sound svg{width:16px}header b{font-size:16px}nav button{padding:7px 8px}#blend .notePhase{font-size:13px}}
+@media(max-width:355px){header b{font-size:14px}header b svg{display:none}nav button{padding:6px}header{gap:3px}}

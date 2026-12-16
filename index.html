@@ -1,0 +1,765 @@
+<!doctype html><html lang="de"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><link rel="icon" href="mark.svg"><title>Sense Studio · Labor</title>
+<meta name="theme-color" content="#010302">
+<link rel="manifest" href="./app.webmanifest">
+<link rel="apple-touch-icon" sizes="180x180" href="./touch-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sense Studio">
+<meta name="description" content="Gestalte deine Duftmischung, vergleiche Duftprofile und sammle Parfüms in Sense Studio.">
+<script>
+ // A new document always opens the lab. Keep existing drafts, not the last tab.
+ if('scrollRestoration' in history)history.scrollRestoration='manual'
+ if(location.hash.toLowerCase()==='#sammlung')history.replaceState(null,'',location.pathname+location.search)
+</script>
+<link rel="preload" href="Manrope.ttf" as="font" type="font/ttf" crossorigin>
+<link rel="stylesheet" href="phase.css?v=14">
+<link rel="stylesheet" href="lab.css?v=16">
+<link rel="stylesheet" href="finish.css?v=14">
+<link rel="stylesheet" href="finds.css?v=15">
+<header><b><svg aria-hidden="true" viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M20 3C14 12 6 18 6 25a14 14 0 0 0 28 0C34 18 26 12 20 3Z"/><path d="M13 25a7 7 0 0 0 14 0c0-4-4-7-7-11" stroke-linecap="round"/></svg>Sense Studio</b><nav><button id="sound" aria-label="Ton ausschalten"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9h4l5-4v14l-5-4H3Z"/><path class="waves" d="M16 8q4 4 0 8M19 5q7 7 0 14"/><path class="muted" d="M16 9l6 6m0-6-6 6"/></svg></button><button id="lab" class="solid">Labor</button><button id="gallery">Galerie</button><button id="findsTab"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 8 3h8l5 6-9 12L3 9Zm0 0h18M8 3l-1 6 5 12 5-12-1-6m-9 6 5-6 5 6"/></svg>Sammlung<span hidden id="pendingMark"></span></button></nav></header>
+<div id="editor"><noscript>Bitte aktiviere JavaScript, um Düfte zu mischen.</noscript><main id="hero">
+<section id="formula" aria-label="Mischung">
+ <div class="row"><h2>Mischung <small id="noteCount"></small></h2>
+ <div class="toolRow">
+ <button id="mixGuide" title="So funktioniert das Labor" aria-label="Mischung erklärt"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9 9a3 3 0 1 1 4 2.85c-1 .4-1 .8-1 1.65M12 17v.1"/></svg></button>
+ <button id="undo" aria-label="Rückgängig" title="Rückgängig (Strg + Z)" disabled><svg viewBox="0 0 24 24"><path d="M9 5 4 10l5 5M4 10h10a6 6 0 0 1 6 6v3"/></svg></button>
+ <button id="redo" aria-label="Wiederholen" title="Wiederholen (Strg + Umschalt + Z)" disabled><svg viewBox="0 0 24 24"><path d="m15 5 5 5-5 5m5-5H10a6 6 0 0 0-6 6v3"/></svg></button>
+ </div></div>
+ <div class="measure" aria-hidden="true" id="measure"></div>
+ <div class="row mixStats"><small id="total"></small><button id="balance">Auf 100 %</button></div>
+
+ <div id="blend"></div><button hidden id="expandMix"></button>
+ <div class="row mixActions"><button id="jump">＋ Note hinzufügen</button><button id="fresh">↺ Zurücksetzen</button></div>
+</section>
+<section id="stage"><div id="studioBar"><button id="odds" title="Sammelchancen" aria-label="Sammelchancen und Einstellungen"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9 8 3h8l5 6-9 12L3 9Zm0 0h18M8 3l-1 6 5 12 5-12-1-6m-9 6 5-6 5 6"/></svg><span>25 %</span></button><button id="shuffle" disabled><svg aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 6h2c6 0 8 12 14 12h2m-3-3 3 3-3 3M3 18h2q2 0 4-3m6-6q2-3 4-3h2m-3-3 3 3-3 3"/></svg>Random Scent</button><button id="trials" hidden>Verlauf</button></div><canvas id="aura" width="1000" height="700" aria-hidden="true"></canvas><div id="glass"></div><input id="title" maxlength="32" aria-label="Duftname" placeholder="Duft benennen"><br><button id="styleBtn">Flakon wählen</button><button id="quickPlan">Rohstoffe & ml</button><div class="actions"><button id="save" class="solid">In Galerie speichern</button><button id="quickPDF"><svg viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 16v4h16v-4"/></svg>PDF</button><button id="copy" hidden>Als Kopie speichern</button></div><small id="draftStatus">Beispielduft · frei bearbeitbar</small></section>
+<section id="profile"><div class="eyebrow">Duftprofil</div><div id="analysis"></div></section>
+</main>
+<section id="match"><div class="row"><h2>Ähnliche Düfte</h2><button id="method" aria-label="Duftkatalog durchsuchen" title="Katalog durchsuchen"></button></div><div id="reference" hidden><button id="inspectPin"></button><button id="unpin" aria-label="Referenz lösen">×</button></div><div id="results" aria-live="polite"></div><button hidden id="moreMatches" aria-expanded="false" aria-controls="results"></button><small id="swipeHint"></small></section>
+<details id="mobileInfo"><summary>Duftprofil &amp; Phasen</summary><div id="report"></div></details>
+<section id="library"><div class="row"><h2>Duftnoten <small id="count"></small></h2><button id="inspire" title="Ergänzungen aus ähnlichen Düften" disabled><svg viewBox="0 0 24 24"><path d="m10 4 2.4 6.6L19 13l-6.6 2.4L10 22l-2.4-6.6L1 13l6.6-2.4ZM19 2v6m-3-3h6"/></svg>Passende Noten</button><input id="search" autocomplete="off" type="search" placeholder="Duftnote suchen …" aria-label="Duftnote suchen"><select id="family" aria-label="Duftfamilie"><option value="">Alle Duftfamilien</option></select></div><div id="filters"></div><div id="list"></div></section><button id="live" hidden><svg width="49" height="58" viewBox="0 0 260 316" aria-hidden="true"><use href="#mainBottle"/></svg><span id="liveText"></span></button></div>
+<main id="finds" hidden>
+ <section class="vaultHeader">
+  <div><small class="vaultOverline">Sense Studio · Édition 01</small>
+   <h1>Duftsammlung</h1>
+   <p id="vaultIntro">Die Sammlung wird geladen …</p>
+   <div class="vaultButtons"><button id="vaultShuffle" class="primary" disabled>Random Scent</button><button id="how">So funktioniert’s</button></div>
+  </div>
+  <div id="wishSlot"></div>
+ </section>
+ <div id="vaultBody" hidden>
+  <div id="tiers" aria-label="Rarität filtern"></div>
+  <div class="vaultTools">
+   <div class="findModes" id="findModes"></div>
+   <input id="findSearch" type="search" autocomplete="off" placeholder="Duft oder Marke suchen" aria-label="Sammlung durchsuchen">
+  </div>
+  <div id="collectionsFilter" aria-label="Duftbereich filtern"></div>
+  <div id="findList"></div>
+  <div id="findPages" role="group" aria-label="Seite der Sammlung" hidden>
+   <button id="previousPage" aria-label="Vorherige Seite">←</button>
+   <label>Seite <input id="findPage" type="number" inputmode="numeric" min="1" value="1" aria-label="Seitenzahl"> <span id="findPageTotal"></span></label>
+   <button id="nextPage" aria-label="Nächste Seite">→</button>
+  </div>
+  <div class="vaultFoot"><span id="findStorage"></span><button id="vaultFiles">Sicherung</button></div>
+ </div>
+</main><div id="collection" hidden><h1>Meine Galerie</h1><p>Deine Düfte bleiben in diesem Browser. Mit einer Sicherung kannst du sie auf ein anderes Gerät mitnehmen.</p><div class="row galleryTools"><input type="search" id="gallerySearch" aria-label="Galerie durchsuchen" placeholder="Duft oder Note suchen …"><button id="backup">Galerie sichern</button><button id="restore">Sicherung laden</button><input id="archiveFile" type="file" accept=".json,application/json" hidden></div><p id="noHits" hidden>Kein passender Duft.</p><div id="cards"></div></div><footer><div class="appTools">
+<button id="installHelp"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="5" y="2" width="14" height="20" rx="3"/><path d="M11 18h2M12 6v8m-3-3 3 3 3-3"/></svg><span>App installieren</span></button>
+<small id="offlineInfo" role="status"></small></div><a href="credits.html" target="_blank">Duftdaten · LeDécanteur · CC BY-NC-SA 4.0 · Quellen</a></footer><div id="notice" role="status"></div>
+<dialog aria-labelledby="heading" id="modal"><div class="row"><h2 id="heading"></h2><button onclick="this.closest('dialog').close()" aria-label="Schließen">×</button></div><div id="content"></div><div id="options"><div id="forms"></div><div hidden></div><button class="solid" onclick="this.closest('dialog').close()">Fertig</button></div></dialog>
+<script>const $=id=>document.getElementById(id)</script><script src="sound.js?v=12"></script><script src="lexicon.js"></script><script src="gallery.js"></script><script src="drafts.js?v=15"></script><script src="profile.js"></script><script src="shelf.js"></script><script src="stages.js"></script><script src="phase.js?v=14"></script><script defer src="pdf-lib.min.js"></script><script src="export.js?v=14"></script><script src="catalog-data.js"></script><script src="finds.js?v=16"></script><script defer src="studio.js?v=15"></script><script>
+const catalog=new Map()
+const data=`Zitrisch|eab23e|frisch geriebene Zitrusschalen|Bergamotte,Orange,Zitrone,Limette,Grapefruit,Mandarine,Yuzu,Kumquat,Blutorange,Clementine,Pomelo,Bitterorange,Zitronatzitrone,Calamansi,Chinotto,Petitgrain,Zitronenverbene,Zitronengras
+Fruchtig|cc6761|saftiges Fruchtfleisch|Birne,Apfel,Ananas,Schwarze Johannisbeere,Feige,Pfirsich,Aprikose,Pflaume,Kirsche,Sauerkirsche,Himbeere,Erdbeere,Brombeere,Heidelbeere,Mango,Passionsfrucht,Litschi,Melone,Wassermelone,Kiwi,Guave,Granatapfel,Quitte,Traube,Kokosnuss,Banane,Papaya,Dattel,Rhabarber,Maracuja-Blüte,Mirabelle,Cassis-Knospe,Durian,Preiselbeere,Goji-Beere,Sternfrucht
+Frisch|68aeb8|kühle Meeresluft|Meersalz,Meerwasser,Regen,Ozon,Calone,Seetang,Wassernoten,Gurke,Aquozone,Melonal,Floralozone,Minze,Pfefferminze,Eukalyptus,Kampfer
+Blumig|dc91ab|frische Blütenblätter|Rose,Weiße Blüten,Jasmin,Neroli,Orangenblüte,Tuberose,Ylang-Ylang,Magnolie,Maiglöckchen,Lilie,Pfingstrose,Freesie,Gardenie,Narzisse,Frangipani,Lotus,Seerose,Kirschblüte,Osmanthus,Geranie,Flieder,Hyazinthe,Geißblatt,Chrysantheme,Orchidee,Nelke,Champaka,Tiare,Hibiskus,Sonnenblume,Kamille,Lavendelblüte,Ginster,Magnolienblatt,Helional,Hedion,Florol,Phenylethylalkohol,Geraniol,Linalool,Citronellol
+Pudrig|b29ac9|feinen Gesichtspuder|Iris,Veilchen,Heliotrop,Mimose,Irisbutter,Ionon,Methylionon,Reispuder,Lippenstift,Aldehyde
+Aromatisch|91ac97|einen kühlen Kräutergarten|Lavendel,Salbei,Muskatellersalbei,Rosmarin,Thymian,Basilikum,Wacholder,Dill,Artemisia,Fenchel,Anis,Estragon,Majoran,Shiso,Angelika,Lorbeer,Bohnenkraut,Hyssop,Grüner Tee,Schwarzer Tee,Matcha,Mate
+Grün|75934f|frisch geschnittene Stängel|Gras,Feigenblatt,Veilchenblatt,Tomatenblatt,Bambus,Galbanum,Efeu,Buchsbaum,Brennnessel,Farn,Heu,Blätter,Moos,Maiglöckchenblatt,Stemone,cis-3-Hexenol
+Würzig|c77c42|trockene Gewürze|Pfeffer,Rosa Pfeffer,Kardamom,Zimt,Ingwer,Safran,Muskat,Chili,Kreuzkümmel,Koriander,Gewürznelke,Kurkuma,Sternanis,Piment,Szechuanpfeffer,Kümmel,Eugenol
+Holzig|986445|trockenes Holz|Zeder,Sandelholz,Oud,Vetiver,Guajakholz,Birke,Kiefer,Tanne,Fichte,Hinoki,Zypresse,Palo Santo,Eiche,Kaschmirholz,Ebenholz,Rosenholz,Teak,Mahagoni,Driftwood,Iso E Super,Cashmeran,Javanol,Ebanol,Sandalore,Timbersilk,Cedramber,Norlimbanol,Akigalawood,Georgywood
+Erdig|807453|feuchten Waldboden|Patchouli,Eichenmoos,Erde,Petrichor,Geosmin,Trüffel,Karottensamen,Baummoos,Rote Bete
+Süß|deb47f|warme Dessertcreme|Vanille,Tonkabohne,Karamell,Honig,Zucker,Praline,Schokolade,Kakao,Kaffee,Milch,Sahne,Mandel,Pistazie,Haselnuss,Macadamia,Marzipan,Ahornsirup,Butter,Popcorn,Biskuit,Zuckerwatte,Reis,Brot,Sesam,Kastanie,Kekse,Vanillin,Ethylvanillin,Ethylmaltol,Maltol,Cumarin,Benzaldehyd
+Ambrig|c68b38|warmes Harz|Amber,Ambroxan,Benzoe,Labdanum,Weihrauch,Myrrhe,Opoponax,Elemi,Perubalsam,Tolubalsam,Styrax,Ambra,Ambrocenide,Cetalox,Amberwood,Balsam,Immortelle
+Moschus|baa998|weiche hautnahe Wärme|Moschus,Weißer Moschus,Ambrette,Galaxolid,Habanolide,Helvetolid,Muscenon,Exaltolid,Zibet,Bibergeil,Muscon,Ethylene Brassylate
+Rauchig|77665f|glimmende Holzspäne|Leder,Wildleder,Tabak,Rauch,Birkenteer,Olibanumrauch,Cade,Isobutylchinolin,Teer,Holzkohle
+Spirituosen|b37553|ein warmes Eichenfass|Rum,Cognac,Whisky,Gin,Champagner,Rotwein,Absinth,Amaretto,Kirschlikör,Tequila,Wodka`
+data.split('\n').forEach((line,j)=>{
+ const [group,color,smell,items]=line.split('|')
+ $('family').add(new Option(group,group))
+ items.split(',').forEach(n=>catalog.set(n,{group,color,smell,phase:j<3?0:j<8||j===14?1:2}))
+})
+for(const n of extraNotes)if(!catalog.has(n))catalog.set(n,{group:'Weitere',color:'9fbba1',phase:typicalStages.get(n)??3,smell:n})
+$('family').add(new Option('Weitere · international','Weitere'))
+const refs=[]
+const paths=[
+'M110 84H150V96Q150 103 162 103H204Q228 103 228 127V263Q228 286 205 286H55Q32 286 32 263V127Q32 103 56 103H98Q110 103 110 96Z',
+'M111 84H149V97Q149 104 159 106C247 124 259 245 189 281Q181 286 166 286H94Q79 286 71 281C1 245 13 124 101 106Q111 104 111 97Z',
+'M110 84H150V92Q150 98 157 98C183 99 196 104 196 116V273Q196 287 180 287H80Q64 287 64 273V116C64 104 77 99 103 98Q110 98 110 92Z',
+'M111 84H149V97C149 135 229 125 229 184C229 207 215 254 204 274Q198 286 183 286H77Q62 286 56 274C45 254 31 207 31 184C31 125 111 135 111 97Z']
+const highlights=[
+ 'M45 146V129Q45 115 61 115H95M45 156V242',
+ 'M48 211C42 165 66 133 98 121',
+ 'M76 227V121Q76 111 94 110',
+ 'M57 225Q28 160 91 142'
+]
+let uid=0
+const escapeText=s=>s.replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+const level=m=>{const sum=Object.values(m).reduce((a,b)=>a+b,0);return sum?260-135*sum/100:294}
+function surface(h,wave=[]){
+ const top=[],bottom=[]
+ for(let i=0;i<=64;i++){
+  const x=2+i*4, curve=Math.max(0,1-((x-130)/99)**2)
+  const y=h+(wave[i]||0)
+  top.push(x+' '+(y-4*curve).toFixed(2))
+  bottom.push(x+' '+(y+5*curve).toFixed(2))
+ }
+ const a='M'+top.join('L')
+ return [a+'V310H2Z',a+'L'+bottom.reverse().join('L')+'Z']
+}
+// Tinted glass highlights use the same palette as the drop and liquid.
+const tints=[
+ ['86c9b3','c7f5df','234c46'],['d9b685','ffe4be','67432f'],
+ ['c899a4','ffe2df','613748'],['ada3ce','e6dfff','403552'],
+ ['b7c98e','edf7cc','344632'],['d9a287','ffe0c5','653c37'],
+ ['92b8c6','dbeef1','283e50'],['c6b887','fff2ce','52442c']
+]
+let recentTint=-1
+function nextTint(last){
+ const choices=tints.map((_,i)=>i).filter(i=>i!==last&&i!==recentTint)
+ return choices[Math.floor(Math.random()*choices.length)]
+}
+function bottle(d,open=false){
+ const [base,light,dark]=tints[d.tint]||tints[0]
+ const id='b'+uid++, c='#'+base, path=paths[d.form], y=level(d.mix)
+ const [body,meniscus]=surface(y)
+ const gradient=(key,colors,vertical=false)=>`<linearGradient id="${id+key}" ${vertical?'x2="0" y2="1"':''}>${colors.split(' ').map(item=>{const [pos,col,opacity=1]=item.split(':');return '<stop offset="'+pos+'%" stop-color="#'+col+'" stop-opacity="'+opacity+'"/>'}).join('')}</linearGradient>`
+ const paint=k=>'url(#'+id+k+')'
+ return `<svg class="glassBottle" viewBox="0 0 260 316" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+ <defs>
+ <clipPath id="${id}"><path d="${path}"/></clipPath>
+ <clipPath id="${id}inner"><path d="${path}" transform="translate(10.4 4) scale(.92 .92)"/></clipPath>
+ ${gradient('r','0:ffffff:.2 15:ffffff:.06 64:011407:.07 100:011407:.3')}
+ ${gradient('g','0:ffffff:.8 2:081510:.96 4:ffffff:.72 5:ffffff:.14 8:ffffff:.45 10:ffffff:.04 25:ffffff:.01 63:ffffff:.03 80:001608:.17 90:ffffff:.02 92:ffffff:.58 93:ffffff:.07 97:031814:.82 100:ffffff:.8')}
+ ${gradient('v','0:ffffff:.35 7:ffffff:.03 14:ffffff:.26 27:ffffff:.02 82:123421:.02 91:ffffff:.22 94:031512:.73 97:ffffff:.84 100:ffffff:.06',true)}
+ ${gradient('l',`0:${dark}:.85 6:${light}:.5 14:${light}:.34 33:${base}:.08 70:${dark}:.32 86:${dark}:.3 94:${light}:.6 100:${dark}:.94`)}
+ ${gradient('m','0:41605f 10:c1e2de 17:ffffff 35:71908e 59:314c4b 85:eaffff 100:608986')}
+ ${gradient('amber',`0:ffffff:.36 25:${light}:.19 85:${dark}:.38 98:${light}:.34 100:${dark}:.4`,true)}
+ ${gradient('cap','0:020202 8:333534 17:131514 53:050605 86:0c100e 96:343934 100:040605')}
+ <radialGradient id="${id}s"><stop stop-color="${c}" stop-opacity=".5"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></radialGradient>
+ </defs>
+ <g ${open?'id="mainBottle"':''}><ellipse cx="130" cy="289" rx="127" ry="15" fill="${paint('s')}"/>
+ <path d="${path}" fill="#b9ece916" stroke="#f8fff8bf" stroke-width="1.6"/>
+ <g clip-path="${paint('inner')}">
+ <path class="fluid" data-y="${y}" d="${body}" fill="${c}" opacity=".79"/>
+ <path class="fluid" d="${body}" fill="${paint('l')}"/>
+ <path class="fluid" d="${body}" fill="${paint('amber')}"/>
+ <path class="surface" d="${meniscus}" fill="${c}" stroke="#${light}" stroke-width="1" opacity=".92"/>
+ <path class="surface" d="${meniscus}" fill="#ffffff5c"/>
+ </g>
+ <g clip-path="${paint('')}">
+ <path d="${path}" stroke="#e6f4ff66" stroke-width="7" fill="${paint('g')}"/>
+ <path d="${path}" fill="${paint('v')}"/>
+ <path d="${path}" transform="translate(10.4 4) scale(.92 .92)" fill="none" stroke="#ffffff62" stroke-width="1.4"/>
+ <path d="${highlights[d.form]}" fill="none" stroke="#fff" opacity=".54" stroke-width="4" stroke-linecap="round"/>
+ <path d="${highlights[d.form]}" transform="translate(260 0) scale(-1 1)" fill="none" stroke="#fff" stroke-width="1.5" opacity=".55"/>
+ <ellipse cx="130" cy="278" rx="${[82,48,54,67][d.form]}" ry="4" fill="#060d09aa" stroke="#ffffff70"/>
+ <path d="M32 283Q130 280 228 283" stroke="#ffffffbf" fill="none"/>
+ </g>
+ <rect x="110" y="76" width="40" height="22" fill="${paint('g')}" stroke="#fff9"/>
+ <rect x="105" y="74" width="50" height="14" rx="2" fill="${paint('m')}"/>
+ ${open?`<ellipse cx="130" cy="74" rx="24" ry="3" fill="#18231e" stroke="#c0f6ee"/>
+ <g class="pipette"><g class="floatTool">
+ <g transform="translate(130 49) rotate(44)">
+ <path d="M-6 -54V-17L-2 -7V0H2V-7L6 -17V-54Z" fill="${paint('g')}" stroke="#d9fff6" stroke-width=".95"/>
+ <path d="M-4.8 -29Q0 -27 4.8 -29V-17L1 -8V-1H-1V-8L-4.8 -17Z" fill="${c}" opacity=".79"/>
+ <path d="M-4 -50V-17L-1.6 -11M0 -29H5M0 -39H5M0 -19H5M0 -49H5" stroke="white" fill="none" stroke-width="1" stroke-linecap="round"/>
+ ${Array.from({length:6},(_,i)=>'<path d="M3 '+(-21.5-5*i)+'h2" stroke="#cbfff3" stroke-width=".8"/>').join('')}
+ <g class="bulb"><path d="M-6 -54C-6 -60 -10 -60 -10 -70C-10 -85 10 -85 10 -70C10 -60 6 -60 6 -54Z" fill="${paint('g')}" stroke="#c1efe7" stroke-width="1"/>
+ <path d="M-6 -66Q-10 -76 -2 -79M5 -64Q8 -68 7 -72" stroke="#f2ffff" stroke-width="1.3" stroke-linecap="round" fill="none"/></g>
+ <rect x="-7" y="-56" width="14" height="3" rx="1.5" stroke="#d8fff9" stroke-width=".8" fill="#b9ede866"/>
+ </g>
+ <g class="bead"><path d="M130 48Q122 59 130 60Q138 59 130 48" fill="${c}" stroke="#dbfffa" stroke-width=".7"/><circle cx="128.6" cy="56" r="1" fill="white"/></g>
+ </g><ellipse id="drop" cx="130" cy="56" rx="3.6" ry="5.4" fill="${c}" stroke="#d0fffa" stroke-width=".7" opacity="0"/></g>`:''}
+ <g class="pump" opacity="${open?0:1}">
+ <rect x="106" y="61" width="48" height="16" rx="4" fill="${paint('m')}"/>
+ <rect x="126" y="53" width="8" height="10" fill="#ddd"/>
+ <rect x="115" y="33" width="30" height="24" rx="4" fill="${paint('m')}"/>
+ <circle cx="130" cy="44" r="4" fill="#111" stroke="#fff9"/></g>
+ <g class="lid" opacity="${open?0:1}">
+ <rect x="91" y="22" width="78" height="58" rx="8" fill="${paint('cap')}" stroke="#858e87"/>
+ <ellipse cx="130" cy="26" rx="36" ry="4" fill="#282d2b" stroke="#aaa" stroke-width=".6"/>
+ <rect x="96" y="76" width="68" height="4" rx="2" fill="${paint('m')}"/>
+ </g>
+ </g></svg>`
+}
+// A fixed-step damped wave with reflecting walls. Each impact displaces nearby samples.
+const wave=new Float32Array(65),speed=new Float32Array(65)
+let frame=0,displayLevel
+function splash(oldY){
+ cancelAnimationFrame(frame)
+ const svg=document.querySelector('#glass svg'),target=level(d.mix)
+ const start=performance.now(),down=target<oldY,delay=down?310+Math.round(26*Math.sqrt(Math.max(0,oldY-63))):0
+ const liquid=svg.querySelectorAll('.fluid'),surfacePaths=svg.querySelectorAll('.surface')
+ const from=displayLevel??oldY
+ let fired=false,prev=0
+ if(down){
+ const tool=svg.querySelector('.floatTool')
+ const pose=getComputedStyle(tool).transform
+ tool.animate([{transform:pose},{transform:'translateY(7px) rotate(-13deg)',offset:.32},{transform:'translateY(7px) rotate(-13deg)',offset:.46},{transform:'translate(2px,-4px) rotate(2deg)',offset:.78},{transform:pose}],{duration:860,easing:'ease-in-out'})
+ svg.querySelector('.bulb').animate([{transform:'scaleX(1)'},{transform:'scaleX(.77)'},{transform:'scaleX(1)'}],{delay:150,duration:350})
+ svg.querySelector('.bead').animate([{opacity:1},{opacity:0,offset:.06},{opacity:0,offset:.7},{opacity:1}],{delay:295,duration:470})
+ $('drop').animate([{transform:'translateY(7px)',opacity:1},{transform:'translateY('+(Math.min(270,from)-56)+'px)',opacity:.95}],{delay:310,duration:delay-310,easing:'cubic-bezier(.45,0,.8,.5)'})
+ }
+ function draw(now){
+ if(!svg.isConnected){displayLevel=null;return}
+ const t=Math.max(0,now-start-delay)
+ if(t>0&&!fired){
+ fired=true
+ for(let i=0;i<65;i++)speed[i]+= (down?3:-2)*Math.exp(-(((i-32)/3)**2))-.2
+ }
+ for(let step=0;prev+8<=t&&step<16;step++){
+ for(let i=0;i<65;i++)speed[i]=(speed[i]+.36*(wave[i?i-1:1]+wave[i===64?63:i+1]-2*wave[i])-.001*wave[i])*.969
+ for(let i=0;i<65;i++)wave[i]+=speed[i]
+ prev+=8
+ }
+ displayLevel=target+(from-target)*Math.exp(-t/185)
+ if(t>2350){wave.fill(0);speed.fill(0);displayLevel=target}
+ const [a,b]=surface(displayLevel,wave)
+ liquid.forEach(el=>el.setAttribute('d',a));surfacePaths.forEach(el=>el.setAttribute('d',b))
+ if(t<=2350)frame=requestAnimationFrame(draw);else displayLevel=null
+ }
+ draw(start)
+}
+let d={name:'Soleil',form:0,tint:nextTint(),percent:true,mix:{Bergamotte:15,Rose:12,Jasmin:8,Vanille:20,Zeder:10}},saved=[],dirty=false,timer
+const key='duftatelier.v2'
+function notify(s){clearTimeout(timer);$('notice').textContent=s;timer=setTimeout(()=>$('notice').textContent='',3000)}
+let galleryRaw=null,galleryInvalid=false
+function readGallery(){
+ try{
+  galleryRaw=localStorage.getItem(key)
+  const data=JSON.parse(galleryRaw||'[]')
+  saved=data.map(v=>cleanScent(migrate(v)))
+  galleryInvalid=false
+ }catch{galleryInvalid=true;notify('Galerie konnte nicht gelesen werden. Gespeicherte Einträge bleiben geschützt.')}
+}
+const normalize=s=>s.toLowerCase().normalize('NFD').replace(/\p{M}/gu,'').replace(/\s/g,'')
+const phases=['Kopf','Herz','Basis','Weitere']
+function design(){
+ $('glass').innerHTML=bottle(d,true)
+ if($('modal').open&&!$('options').hidden)showForms()
+}
+function showForms(){
+ $('forms').innerHTML=paths.map((_,form)=>`<button aria-label="${['Forma','Luna','Alto','Dune'][form]}" aria-pressed="${form===d.form}">${bottle({...d,form,name:''})}<span>${['Forma','Luna','Alto','Dune'][form]}</span></button>`).join('')
+}
+for(const [id,k] of [['forms','form']])$(id).onclick=e=>{
+ const b=e.target.closest('button');if(!b)return
+ const form=[...$(id).children].indexOf(b)
+ if(d.form===form)return
+ checkpoint();d[k]=form;dirty=true;design();persistDraft()
+ $(id).children[form].focus({preventScroll:true})
+}
+$('title').oninput=e=>{checkpoint('name');d.name=e.target.value;dirty=true;$('fresh').disabled=!sumOf(d.mix)&&!d.name;persistDraft();fitTitle()}
+function families(m){
+ const f={}
+ for(const [n,v] of Object.entries(m)){const g=catalog.get(n).group;f[g]=(f[g]||0)+v}
+ return f
+}
+const aroma={Cognac:'ein warmes Eichenfass und Trockenfrüchte',Sandelholz:'cremiges, helles Holz',Patchouli:'feuchten Waldboden',Moschus:'frisch gewaschene Baumwolle',Ambroxan:'warmes, salziges Holz',Karamell:'gebrannten Zucker',Tonkabohne:'Mandeln und süßes Heu','Iso E Super':'weiches Zedernholz',Kaffee:'dunkel geröstete Bohnen',Rose:'taufrische Rosenblätter',Vanille:'warme Vanillecreme',Jasmin:'weiße Blüten in der Abendluft',Bergamotte:'herbe Zitrusschale',Zeder:'frisch gespitzte Bleistifte',Vetiver:'trockenes Gras und Erde',Leder:'gegerbtes Leder',Kakao:'herbe Schokolade',Tabak:'getrocknete Tabakblätter',Birne:'saftige Birnen',Mandel:'feines Marzipan',Lavendel:'sonnenwarme Kräuter',Kokosnuss:'cremige Kokosmilch',Honig:'süßes Bienenwachs',Minze:'eisige Frische'}
+function analyze(){
+ const m=d.mix, names=Object.keys(m).sort((a,b)=>m[b]-m[a]),sum=Object.values(m).reduce((a,b)=>a+b,0)
+ updateSummary(m,names,sum)
+}
+$('mixGuide').onclick=()=>show('Mischung',`
+ <h3>Noten &amp; Anteile</h3><p>Mit + und − änderst du einen Anteil um einen Prozentpunkt. Tippe auf die Zahl, um einen Wert direkt einzutragen. Mit dem Herz auf dem Notenbild merkst du dir eine Note.</p>
+ <h3>Kopf, Herz &amp; Basis</h3><p>Tippe in der Mischung auf einen Notennamen, um die Phase zu ändern. Sie fließt direkt in den Duftvergleich ein. Die Kurven zeigen die Phasen schematisch und sind keine Messung der Haltbarkeit.</p>
+ <h3>Auf 100 % verteilen</h3><p>Verteile den freien Anteil proportional oder füge einer vollen Mischung eine weitere Note hinzu. Vor der Übernahme siehst du die Änderungen.</p>
+ <h3>Dein Entwurf</h3><p>Der aktuelle Stand und bis zu 30 Schritte bleiben in diesem Browser erhalten. Speichere fertige Düfte in der Galerie. Dort kannst du auch eine Sicherungsdatei herunterladen.</p>`)
+let mode='Alle', ranking=[]
+const reduced=matchMedia('(prefers-reduced-motion: reduce)')
+const sumOf=m=>Object.values(m).reduce((a,b)=>a+b,0)
+function migrate(v){
+ if(v.percent)return v
+ const total=sumOf(v.mix)
+ let x=0
+ const mix={}
+ for(const [n,p] of Object.entries(v.mix)){
+ const start=Math.round(x);x+=100*p/total
+ const amount=Math.round(x)-start
+ if(amount)mix[n]=amount
+ }
+ return {...v,mix,percent:true}
+}
+const buttons=(n,v=0,remove=false)=>`<span class="step"><button data-d="-1" aria-label="${n} weniger" ${v?'':'disabled'}>−</button><label class="percent"><input type="text" inputmode="numeric" maxlength="4" aria-label="${n} Prozent" value="${v}">%</label><button data-d="1" aria-label="${n} mehr">+</button>${remove?'<button class="remove" data-d="-100" aria-label="'+n+' entfernen">×</button>':''}</span>`
+// Keep the visible library in place across both the edit and the worker response.
+let libraryEditSeq=-1
+function keepLibrary(update){
+ const list=$('list'),before=list.getBoundingClientRect()
+ const visible=before.top<innerHeight && before.bottom>0 && before.height>0
+ update()
+ if(!visible)return
+ const delta=list.getBoundingClientRect().top-before.top
+ if(Math.abs(delta)>.5)window.scrollBy({top:delta,behavior:'instant'})
+}
+function updateAmounts(){
+ for(const row of $('list').querySelectorAll('[data-note]')){
+ const v=d.mix[row.dataset.note]||0
+ row.classList.toggle('active',!!v)
+ row.querySelector('input').value=v
+ row.querySelector('[data-d="-1"]').disabled=!v
+ }
+}
+function setPercent(n,v,fromList,layer){
+ const max=100-sumOf(d.mix)+(d.mix[n]||0)
+ if(Number.isInteger(v)&&v>max&&v<=100){proposeBalance(n,v,fromList,layer);return false}
+ if(!Number.isInteger(v)||v<0||v>max){notify('Für '+n+' sind 0 bis '+max+' % möglich.');return false}
+ if(v===(d.mix[n]||0))return true
+ checkpoint()
+ const oldY=level(d.mix),oldAmount=d.mix[n]
+ if(v)d.mix[n]=v;else delete d.mix[n]
+ if(layer<3){d.layers??={};d.layers[n]=layer}
+ d.percent=true;dirty=true
+ if(fromList){
+ keepLibrary(()=>render((mode!=='Gewählt'||v>0)&&!(layer<3)))
+ libraryEditSeq=seq
+ }
+ else render(mode!=='Gewählt'&&!(layer<3))
+ cue(v>(oldAmount||0)?'add':'less')
+ if(!reduced.matches)splash(oldY)
+ return true
+}
+for(const parent of [$('list'),$('blend')]){
+ parent.onfocusin=e=>{if(e.target.matches('input'))e.target.select()}
+ parent.onkeydown=e=>{
+ if(e.target.matches('input')){
+ if(e.key==='Escape')e.target.value=d.mix[e.target.closest('[data-note]').dataset.note]||0
+ if(['Enter','Escape'].includes(e.key))e.target.blur()
+ }
+ }
+ parent.onchange=e=>{
+ const n=e.target.closest('[data-note]').dataset.note
+ const v=e.target.value.trim().replace(/%$/,'').trim()
+ if(!setPercent(n,/^\d+$/.test(v)?Number(v):NaN,parent.id==="list"))e.target.value=d.mix[n]||0
+ }
+ parent.onclick=e=>{
+ const b=e.target.closest('[data-d]');if(!b)return
+ const n=b.closest('[data-note]').dataset.note
+ const restoreFocus=b.matches(':focus-visible')
+ setPercent(n,Math.max(0,(d.mix[n]||0)+Number(b.dataset.d)),parent.id==="list")
+ if(restoreFocus&&!$('modal').open){
+  const row=Array.from(parent.querySelectorAll('[data-note]')).find(el=>el.dataset.note===n)
+  const target=row?.querySelector('[data-d="'+b.dataset.d+'"]:enabled')||row?.querySelector('input')||$('jump')
+  target.focus({preventScroll:true})
+ }
+ }
+}
+const dot=n=>'<i style="--c:#'+catalog.get(n).color+'"></i>'+n
+function icon(n){
+ const {group:g,color}=catalog.get(n)
+ const tint={Bergamotte:'b6c950',Orange:'ff942f',Zitrone:'ffdc53',Limette:'86cf47',Grapefruit:'ff8071',Blutorange:'ec5334',Jasmin:'fffce2',Lavendel:'a28bdd',Rose:'e65d80',Apfel:'accc53',Kaffee:'996045',Tabak:'bc8149',Vanille:'ffe0ae',Oud:'bd8351'}
+ const c='#'+(tint[n]||color)
+ const radial=(k,element)=>Array.from({length:k},(_,j)=>'<g transform="rotate('+j*360/k+' 24 24)">'+element+'</g>').join('')
+ const leaf='<path d="M7 39Q-2 7 42 5Q44 41 7 39" fill="currentColor"/><path d="M4 42L38 9M15 31L14 17M23 23L24 11M15 31L30 32M23 23L36 24" fill="none" stroke="#fff9" stroke-width="1.3"/>'
+ const flower=radial(8,'<ellipse cx="24" cy="14" rx="6" ry="12" fill="currentColor" stroke="#fff7"/>')+'<circle cx="24" cy="24" r="6" fill="#eab75b"/>'
+ const art={
+ Zitrisch:'<circle cx="24" cy="24" r="21" fill="currentColor"/><circle cx="24" cy="24" r="18" fill="#fff3cd"/>'+radial(10,'<path d="M24 22L19 9Q24 6 29 9Z" fill="currentColor"/><path d="M24 18L23 10" stroke="#fff6" stroke-width="2"/>'),
+ Fruchtig:'<path fill="currentColor" d="M24 14C0 3 0 42 20 44L25 43C45 50 51 3 24 14"/><path fill="#94bb68" d="M23 14Q23 0 39 3Q36 14 23 14"/><ellipse cx="14" cy="22" rx="3" ry="5" fill="#fffa"/>',
+ Frisch:'<path d="M24 3Q-7 42 24 45Q55 42 24 3" fill="currentColor"/><path d="M14 28Q13 35 21 38" stroke="white" fill="none" stroke-width="3"/>',
+ Blumig:flower,Pudrig:flower,Grün:leaf,Aromatisch:leaf,Rauchig:leaf,
+ Holzig:[0,1,2].map(j=>'<g transform="translate('+j*10+' '+(1-j)*3+') rotate(25 20 22)"><rect x="7" y="7" width="10" height="34" fill="currentColor" stroke="#422b1f"/><path d="M10 10V36M14 14V38" stroke="#edc48b"/><ellipse cx="12" cy="7" rx="5" ry="3" fill="#dca56a"/></g>').join(''),
+ Süß:'<path d="M6 17L26 7L42 15V33L22 43L6 35Z" fill="currentColor"/><path d="M6 17L22 25L42 15L26 7" fill="#fff6"/><path d="M22 25V43L42 33V15" fill="#0003"/>',
+ Spirituosen:'<path d="M6 8H42L37 42H11Z" fill="#ffffff38" stroke="#eac995"/><path d="M11 20H37L34 39H14Z" fill="currentColor"/>',
+ Ambrig:'<path d="M4 26L12 10L32 5L44 25L31 42L14 40Z" fill="currentColor"/><path d="M12 10L31 42L32 5L4 26L44 25Z" fill="#fff4"/>'
+ }
+ const specific={Vanille:flower+'<path d="M8 45Q30 34 41 9M14 46Q37 34 44 14" stroke="#7f5334" stroke-width="4" fill="none"/>',Kaffee:'<ellipse cx="24" cy="24" rx="15" ry="21" fill="currentColor" transform="rotate(32 24 24)"/><path d="M34 7C15 14 32 32 14 40" fill="none" stroke="#402920" stroke-width="3"/>'}
+ return '<svg class="icon" aria-hidden="true" viewBox="0 0 48 48" style="color:'+c+'">'+(specific[n]||art[g]||radial(7,'<circle cx="24" cy="12" r="7" fill="currentColor" stroke="#ffffff77"/>'))+'</svg>'
+}
+const origins=new Map()
+function incorporate(rows){
+ if(!Array.isArray(rows)||!rows.length||rows.length>30000)throw Error('Ungültige Anzahl')
+ const names=new Set(refs.map(([n])=>n))
+ for(const r of rows){
+ if(typeof r.name!=='string'||!r.name.trim()||r.name.length>150||/[<>&"\x00-\x1f]/.test(r.name)||names.has(r.name))throw Error('Ungültiger oder doppelter Name')
+ names.add(r.name)
+ if(!Array.isArray(r.notes)||!r.notes.length||r.notes.some(n=>!catalog.has(n)))throw Error('Unbekannte oder fehlende Note bei '+r.name)
+ const u=new URL(r.source)
+ if(u.protocol!=='https:'||!['parfumo.com','www.parfumo.com','www.fragrantica.com','fragrantica.com','www.parfumo.de','parfumo.de'].includes(u.hostname)||u.username||u.password)throw Error('Quellenlink prüfen')
+ }
+ for(const r of rows){refs.push([r.name,[...new Set(r.notes)]]);origins.set(r.name,new URL(r.source).href)}
+}
+let imports=[]
+try{const rows=JSON.parse(localStorage.getItem('da.imports')||'[]');if(rows.length){incorporate(rows);imports=rows.map((r,i)=>({...r,notes:refs[i][1]}))}}catch{notify('Importierte Daten prüfen')}
+async function readFile(file){
+ if(!file)return
+ try{
+ if(file.size>5000000)throw Error('Datei größer als 5 MB')
+ const rows=JSON.parse(await file.text())
+ const length=refs.length
+ incorporate(rows)
+ rows.forEach((r,i)=>{r.notes=refs[length+i][1]})
+ try{localStorage.setItem('da.imports',JSON.stringify(imports.concat(rows)))}catch{for(const [n] of refs.splice(length))origins.delete(n);throw Error('Nicht genug Speicher')}
+ imports=imports.concat(rows);engine.postMessage({custom:rows.map(r=>[r.name,r.notes,r.source])})
+ compare();$('modal').close();notify(rows.length+' Profile importiert')
+ }catch(e){$('error').textContent=e.message}
+}
+
+$('search').oninput=$('family').onchange=()=>{limit=80;library();$('list').scrollTop=0}
+$('filters').onclick=e=>{if(e.target.dataset.mode){mode=e.target.dataset.mode;limit=80;if(mode==='Alle')$('family').value=$('search').value='';library();$('list').scrollTop=0}}
+function show(title,html,options=false){
+ $('heading').textContent=title;$('content').innerHTML=html;$('options').hidden=!options
+ if(!$('modal').open)$('modal').showModal()
+ $('modal').scrollTop=0
+ $('modal').querySelector(':scope > .row button').focus({preventScroll:true})
+}
+$('styleBtn').onclick=()=>{showForms();show('Flakon wählen','',true)}
+let pin=null,baseline=null,inspectRequest=0
+let engine,catalogFailed=false,ready=false,seq=0,limit=80
+const searchIcon='<svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 6 6"/></svg>'
+const countText=n=>n.toLocaleString('de-DE')+' Profile'
+function sources(x){
+ const entries=[x.fr&&['Fragrantica','https://www.fragrantica.com/perfume/'+x.fr],x.pa&&['Parfumo','https://www.parfumo.com/Perfumes/'+x.pa],x.url&&['Quelle',x.url]].filter(Boolean)
+ const address=url=>escapeText(new URL(url).href.replaceAll('"','%22'))
+ return '<p class="links">'+entries.map(([name,url])=>'<a target="_blank" rel="noopener noreferrer" href="'+address(url)+'">'+name+'</a>').join('')+'</p><details><summary>Adressen zum Kopieren</summary>'+entries.map(([name,url])=>'<input readonly onclick="this.select()" aria-label="'+name+' Adresse" value="'+address(url)+'">').join('')+'</details>'
+
+}
+function compare(){
+ $('inspire').disabled=!ready||!sumOf(d.mix)
+ $('report').innerHTML=$('analysis').innerHTML
+ seq++
+ if(ready)engine.postMessage({seq,pin,mix:d.mix,layers:Object.fromEntries(Object.keys(d.mix).map(n=>[n,phaseOf(n)]))})
+ if(!ready){
+ ranking=[];matchControls();$('results').textContent=catalogFailed?'Vergleich gerade nicht verfügbar.':'Duftkatalog wird geladen …'
+ $('liveText').textContent='↑ Zur Mischung'
+ }
+}
+function connect(){
+ $('method').disabled=true;$('method').textContent='Katalog lädt …'
+ engine=new Worker('engine.js?v=16')
+ engine.onerror=()=>failure()
+ function failure(){
+ ready=false;catalogFailed=true;$('inspire').disabled=true
+ $('method').disabled=false;$('method').textContent='Katalog neu laden';$('method').setAttribute('aria-label','Katalog neu laden')
+ $('method').onclick=()=>location.reload()
+ $('results').textContent='Der Duftkatalog konnte nicht geladen werden.'
+ }
+ engine.onmessage=({data:x})=>{
+ if(x.type==='suggest')showPairings(x)
+ if(x.type==='error')return failure()
+ if(x.type==='ready'){
+ ready=true
+ for(const n of x.labels)if(!catalog.has(n))catalog.set(n,{group:'Weitere',color:'9fbba1',phase:typicalStages.get(n)??3,smell:n})
+ $('method').disabled=false;$('method').innerHTML=searchIcon+countText(x.count)
+ if(scrollY>0&&$('list').getBoundingClientRect().top<innerHeight)libraryEditSeq=seq+1
+ compare()
+ }
+ if(x.type==='rank'&&x.seq===seq){
+ if(pressedCard!==null)pendingRank=x
+ else applyRank(x)
+ }
+ if(x.type==='inspect'&&x.request===inspectRequest)showMatch(x.item)
+ if(x.type==='search'&&$('find')&&x.query===$('find').value){
+ $('all').setAttribute('aria-busy','false')
+ $('all').innerHTML='<p>'+x.total.toLocaleString('de-DE')+' Treffer</p>'+(!x.total?'<p>Versuche einen kürzeren Namen oder suche nach der Marke.</p>':'')+x.page.map(item=>'<section><h3>'+escapeText(item.name)+'</h3><small>'+(Object.keys(d.mix).length?fmt(item.score)+' % Ähnlichkeit · ':'')+(item.voted?'Gewichtet':'Gleich gewichtet')+'</small>'+collectionGame.link(item)+'<details><summary>Duftnoten anzeigen</summary>'+pyramid(item)+'</details><button data-pin="'+item.id+'">Als Referenz anheften</button>'+sources(item)+'</section>').join('')+'<div class="row"><button id="prev" '+(!x.offset?'disabled':'')+'>Zurück</button><button id="next" '+(x.offset+25>=x.total?'disabled':'')+'>Weiter</button></div>'
+ for(const k of ['prev','next'])$(k).onclick=()=>{engine.postMessage({query:x.query,offset:x.offset+(k==='prev'?-25:25)});$('modal').scrollTop=0}
+ }
+ }
+ engine.postMessage({custom:imports.map(r=>[r.name,r.notes,r.source])})
+}
+let searchTimer
+$('method').onclick=()=>{
+ show('Duftkatalog',`
+ <input type="search" id="find" placeholder="Parfüm oder Marke suchen" aria-label="Profile durchsuchen">
+ <details class="help"><summary>Wie wird die Ähnlichkeit berechnet?</summary>
+ <p>Wir vergleichen die Verhältnisse deiner Noten mit ihrer wahrgenommenen Präsenz im Katalog. Fehlen Bewertungen, zählen die Noten im Profil gleich viel.</p>
+ <p>Gleiche Phasen zählen voll, benachbarte zu 75 %, Kopf und Basis zu 50 %. Bei fehlender Phasenangabe zählen 80 %. Das sind Modellwerte. Aus ihnen lässt sich keine Originalrezeptur ableiten.</p><a href="credits.html" target="_blank" rel="noopener">Daten &amp; Lizenz</a></details>
+ <details class="help"><summary>Eigene Profildaten importieren</summary><p>Nur freigegebene JSON-Daten mit Quellenlinks von Parfumo oder Fragrantica. Neue Namen und Noten aus der Bibliothek verwenden. Speicherung lokal.</p><code>[{"name":"Marke · Duft","notes":["Rose"],"source":"https://www.parfumo.com/…"}]</code><input type="file" id="upload" accept=".json"><p id="error"></p></details>
+ <div id="all"></div>`)
+ $('upload').onchange=e=>readFile(e.target.files[0])
+ const input=$('find')
+ input.oninput=()=>{
+  clearTimeout(searchTimer)
+  $('modal').scrollTop=0
+  $('all').setAttribute('aria-busy','true')
+  searchTimer=setTimeout(()=>{
+   if(input.isConnected)engine.postMessage({query:input.value})
+  },105)
+ }
+ input.focus({preventScroll:true})
+ input.oninput()
+}
+function comparePhases(item){
+ const rows=item.shared.map(n=>{
+ const mask=Number(item.masks[item.notes.indexOf(n)]||0),mine=phaseOf(n)
+ const reference=phases.slice(0,3).filter((_,i)=>mask&(1<<i)).join(' / ')
+ const known=mine<3&&!!mask
+ return {n,mine:mine===3?'Offen':phases[mine],reference:reference||'Offen',known,same:known&&!!(mask&(1<<mine))}
+ })
+ const count=rows.filter(x=>x.known).length
+ const summary=count?rows.filter(x=>x.same).length+' von '+count+' phasengleich'+(count<rows.length?' · '+(rows.length-count)+' offen':''):'Keine Phasen vergleichbar'
+ const table='<table class="phaseTable"><thead><tr><th>Gemeinsam</th><th>Bei dir</th><th>Im Duft</th></tr></thead><tbody>'+rows.map(x=>'<tr><td>'+escapeText(x.n)+'</td><td>'+x.mine+'</td><td class="'+(x.same?'yes':x.known?'other':'')+'">'+x.reference+'</td></tr>').join('')+'</tbody></table>'
+ return {summary,table}
+}
+function pyramid(x){
+ if(!x.masks)return '<p>Ohne Phasenangaben · '+x.notes.join(', ')+'</p>'
+ return phases.map((name,i)=>{
+ const items=x.notes.filter((n,k)=>i===3?!Number(x.masks[k]):Number(x.masks[k])&(1<<i))
+ return items.length?'<p><b>'+(i===3?'Offen':name)+'</b> · '+items.join(', ')+'</p>':''
+ }).join('')
+}
+const fmt=x=>x.toFixed(1).replace('.',',')
+function matchControls(){
+ const btn=$('moreMatches'),n=ranking.length
+ btn.hidden=n<=6
+ btn.textContent=$('results').classList.contains('allMatches')?'Weniger anzeigen':'Alle '+n+' Düfte anzeigen ↓'
+ $('swipeHint').textContent=n>1?n+' Treffer · zum Vergleichen wischen →':''
+}
+$('moreMatches').onclick=()=>{
+ const open=$('results').classList.toggle('allMatches')
+ $('moreMatches').setAttribute('aria-expanded',String(open))
+ matchControls()
+ if(!open)$('match').scrollIntoView({block:'nearest'})
+}
+function paintResults(){
+ matchControls()
+ const top=ranking
+ $('results').innerHTML=top.map(({name,score,shared},i)=>{
+ const [brand,...rest]=name.split(' · '),perfume=rest.join(' · ')||brand
+ return `<article tabindex="0" role="button" data-i="${i}"><span class="ring" style="--s:${score}%">${fmt(score)}%</span><div><small>${escapeText(brand)}</small><h3>${escapeText(perfume)}</h3><small>${escapeText(shared.join(' · '))}</small><span class="agreement">${comparePhases(top[i]).summary}</span></div>›</article>`
+ }).join('')||(Object.keys(d.mix).length?'Keine übereinstimmenden Noten.':'Füge eine Note für den ersten Vergleich hinzu.')
+ const t=top[0]
+ $('liveText').textContent=t?'↑ '+t.name+' · '+fmt(t.score)+' %  ·  '+$('total').textContent:'↑ Zurück zur Mischung'
+ if(!reduced.matches)$('results').animate([{opacity:.74,transform:'translateY(3px)'},{opacity:1,transform:'none'}],{duration:270})
+}
+// An input blur can submit a new mix between pointerdown and click.
+// Keep the original target mounted until the gesture finishes.
+let pressedCard=null,pendingRank=null,releaseTimer
+function applyRank(x){
+ if(x.seq!==seq)return
+ if($('method').textContent!==countText(x.count))$('method').innerHTML=searchIcon+countText(x.count)
+ ranking=x.top
+ const paint=()=>{
+ referenceView(x.pin)
+ paintResults()
+ sync()
+ }
+ if(x.seq===libraryEditSeq)keepLibrary(paint)
+ else paint()
+}
+function releaseCard(){
+ clearTimeout(releaseTimer)
+ pressedCard=null
+ const update=pendingRank
+ pendingRank=null
+ if(update)applyRank(update)
+}
+$('results').addEventListener('pointerdown',e=>{
+ if(e.button!==0||!e.isPrimary)return
+ const card=e.target.closest('article')
+ if(!card)return
+ clearTimeout(releaseTimer)
+ pressedCard=e.pointerId
+ releaseTimer=setTimeout(releaseCard,5000)
+},true)
+window.addEventListener('pointerup',e=>{
+ if(pressedCard===e.pointerId){
+ clearTimeout(releaseTimer)
+ releaseTimer=setTimeout(releaseCard,400)
+ }
+},true)
+window.addEventListener('pointercancel',e=>{if(pressedCard===e.pointerId)releaseCard()})
+window.addEventListener('blur',releaseCard)
+function inspect(id){
+ engine.postMessage({inspect:id,request:++inspectRequest})
+}
+$('results').onclick=e=>{
+ const card=e.target.closest('article')
+ const item=card&&ranking[card.dataset.i]
+ if(item)inspect(item.id)
+ releaseCard()
+}
+$('results').onkeydown=e=>{
+ if(e.key==='Enter'||e.key===' '){e.preventDefault();e.target.click()}
+}
+function setReference(id){
+ pin=id
+ baseline=null
+ persistDraft()
+ $('modal').close()
+ compare()
+}
+$('inspectPin').onclick=()=>inspect(pin)
+$('unpin').onclick=()=>setReference(null)
+$('content').addEventListener('click',e=>{
+ const button=e.target.closest('[data-pin]')
+ if(button)setReference(button.dataset.pin===''?null:Number(button.dataset.pin))
+})
+function referenceView(item){
+ $('reference').hidden=!item
+ if(!item)return
+ const btn=$('inspectPin')
+ if(!baseline||baseline.id!==item.id){
+  baseline={id:item.id,score:item.score}
+  persistDraft()
+ }
+ const change=Math.round((item.score-baseline.score)*10)/10
+ btn.innerHTML='<span><small>Referenz</small>'+escapeText(item.name)+'</span><strong>'+fmt(item.score)+' %'+
+ (change?'<small class="'+(change>0?'up':'down')+'">'+(change>0?'+':'')+fmt(change)+' Pkt.</small>':'')+'</strong>'
+ btn.title='Beim Anheften '+fmt(baseline.score)+' %'
+}
+function referenceIngredients(item){
+ const rest=item.notes.filter(n=>!d.mix[n])
+ if(!rest.length)return '<p>Alle gelisteten Noten sind in deiner Mischung.</p>'
+ return phaseNames.map((name,i)=>{
+  const choices=rest.filter(n=>{
+   const mask=Number(item.masks[item.notes.indexOf(n)]||0)
+   return (mask===1?0:mask===2?1:mask===4?2:3)===i
+  })
+  if(!choices.length)return ''
+  return '<small class="noteGroup">'+(i===3?'Mehrere oder offene Phasen':name)+'</small><div class="addMissing">'+choices.map(n=>ingredientButton(n,i)).join('')+'</div>'
+ }).join('')
+}
+function showMatch(item){
+ const {id,name,notes,score,shared,voted}=item
+ const selected=pin===id
+ const list=arr=>escapeText(arr.join(', ')||'–')
+ const comparison=shared.length?comparePhases(item).table:'<p>Keine gemeinsamen Noten.</p>'
+ show(name,`${collectionGame.link(item)}<p>Ähnlichkeit ${fmt(score)} % · ${voted?'Wahrnehmungswerte':'Gleich gewichtet'}</p>
+ ${selected&&baseline?'<p class="baseline">Beim Anheften '+fmt(baseline.score)+' % · Änderung in Prozentpunkten</p>':''}
+ <button class="pinAction"  data-pin="${selected?'':id}">${selected?'Referenz lösen':pin===null?'Als Referenz anheften':'Referenz ersetzen'}</button>
+ ${sources(item)}
+ <div class="comparison">${comparison}</div>
+ Nur in deiner Mischung<p>${list(Object.keys(d.mix).filter(n=>!notes.includes(n)))}</p>
+ <h3>Im Vergleichsduft</h3>${referenceIngredients(item)}
+ ${notes.some(n=>!d.mix[n])?'<p class="tip">Tippe eine fehlende Note an, um 1 % hinzuzufügen. Bei eindeutiger Zuordnung übernehmen wir auch die Phase.</p>':''}`)
+}
+$('jump').onclick=()=>{$('library').scrollIntoView();$('search').focus({preventScroll:true})}
+$('live').onclick=()=>window.scrollTo(0,0)
+const sync=()=>{$('live').hidden=$('editor').hidden||$('glass').getBoundingClientRect().bottom>70||$('match').getBoundingClientRect().bottom>innerHeight-115}
+window.addEventListener('scroll',sync,{passive:true})
+function refreshExpand(){
+ const box=$('blend')
+ $('expandMix').hidden=!box.classList.contains('expanded')&&box.scrollHeight<=box.clientHeight+1
+}
+window.addEventListener('resize',()=>{refreshExpand();sync()})
+document.fonts.ready.then(refreshExpand)
+function render(keepRows=false){
+ $('title').value=d.name
+ $('save').textContent=d.id?'Änderungen speichern':'In Galerie speichern'
+ $('copy').hidden=!d.id
+ renderBlend()
+ refreshExpand()
+ $('expandMix').textContent=$('blend').classList.contains('expanded')?'Einklappen':'Alle '+Object.keys(d.mix).length+' Noten anzeigen'
+ if(keepRows===true)updateAmounts()
+ else library()
+ design();analyze();compare();sync()
+ if(typeof drawAura==='function')drawAura()
+ $('gallery').textContent='Galerie ('+saved.length+')'
+ fitTitle()
+ if(started)persistDraft()
+}
+function view(g,album=false){
+ $('finds').hidden=!album
+ $('findsTab').classList.toggle('solid',album)
+ $('collection').hidden=!g;$('editor').hidden=g||album
+ $('lab').classList.toggle('solid',!g&&!album);$('gallery').classList.toggle('solid',g)
+ if(album){collectionGame.open();sync()}
+ else if(g){$('gallerySearch').value='';galleryView();sync()}
+ else{fitTitle();refreshExpand();sync()}
+ window.scrollTo(0,0)
+}
+function storeGallery(next){
+ if(galleryInvalid)return notify('Galerie nicht verfügbar. Bitte prüfe den Browserspeicher.')
+ try{
+  if(galleryRaw!==localStorage.getItem(key)){
+   $('modal').close()
+   readGallery()
+   if(!$('collection').hidden)galleryView()
+   $('gallery').textContent='Galerie ('+saved.length+')'
+   notify('Die Galerie wurde in einem anderen Tab geändert. Bitte prüfe die Einträge.')
+   return false
+  }
+  const raw=JSON.stringify(next)
+  localStorage.setItem(key,raw)
+  galleryRaw=raw;saved=next
+  $('gallery').textContent='Galerie ('+saved.length+')'
+  return true
+ }catch{notify('Speichern fehlgeschlagen. Prüfe deinen Browserspeicher.');return false}
+}
+let sealing=false
+async function save(copy){
+ if(sealing||!sumOf(d.mix))return
+ if(!d.name.trim()){$('title').focus();return notify('Gib deinem Duft einen Namen.')}
+ const item=structuredClone(d);item.name=item.name.trim()
+ if(copy||!item.id)item.id=crypto.randomUUID()
+ if(!storeGallery([item,...saved.filter(x=>x.id!==item.id)]))return
+ recentTint=d.tint??0
+ sealing=true
+ const lab=$('editor'), header=document.querySelector('header')
+ lab.inert=header.inert=true
+ const motion=(el,frames,duration)=>el.animate(frames,{duration,easing:'cubic-bezier(.22,.74,.27,1)',fill:'forwards'}).finished
+ try{
+ if(!reduced.matches){
+ window.scrollTo({top:0,behavior:'instant'})
+ const glass=$('glass'),svg=glass.querySelector('svg')
+ await motion(svg.querySelector('.pipette'),[{opacity:1},{transform:'translate(40px,-60px)',opacity:0}],220)
+ for(const part of ['pump','lid']){
+ const el=svg.querySelector('.'+part)
+ el.style.opacity=1
+ await motion(el,[{transform:'translateY(-76px)',opacity:0},{opacity:1,offset:.3},{transform:'translateY(2px)',offset:.85},{transform:'translateY(0)'}],part==='pump'?440:490)
+ if(part==='pump')await new Promise(resolve=>setTimeout(resolve,220))
+ }
+ const a=svg.getBoundingClientRect(),b=$('gallery').getBoundingClientRect()
+ const dx=b.left+b.width/2-a.left-a.width/2,dy=b.top+b.height/2-a.top-a.height/2
+ await motion(svg,[{transform:'none'},{transform:'translate(-12px,4px) scale(1.025)',offset:.2},{transform:'translate('+dx+'px,'+dy+'px) scale(.12)',opacity:0}],650)
+ }
+ }finally{
+ try{
+ checkpoint()
+ load({name:'',form:0,tint:nextTint(d.tint??0),mix:{},percent:true})
+ if(!reduced.matches){
+ $('gallery').animate([{transform:'scale(1)'},{transform:'scale(1.13)',background:'#367b52'},{transform:'scale(1)'}],450)
+ await motion($('glass').querySelector('svg'),[{opacity:0,transform:'translateY(36px) scale(.65)'},{opacity:1,transform:'translateY(-4px) scale(1.04)',offset:.72},{transform:'none'}],470)
+ }
+ cue('saved');notify('„'+item.name+'“ in der Galerie gespeichert')
+ }finally{lab.inert=header.inert=false;sealing=false}
+ }
+}
+$('expandMix').onclick=()=>{
+ const full=$('blend').classList.toggle('expanded')
+ $('expandMix').textContent=full?'Einklappen':'Alle '+Object.keys(d.mix).length+' Noten anzeigen'
+ if(!full)$('formula').scrollIntoView({block:'nearest'})
+}
+function load(v){
+ $('blend').classList.remove('expanded')
+ cancelAnimationFrame(frame);displayLevel=null;wave.fill(0);speed.fill(0);mode='Alle';d=migrate(structuredClone(v));dirty=false;$('search').value=$('family').value='';render();view(false)
+}
+$('save').onclick=()=>save(false);$('copy').onclick=()=>save(true)
+$('lab').onclick=()=>view(false);$('gallery').onclick=()=>view(true)
+
+$('cards').onclick=e=>{
+ if(e.target.dataset.diff!==undefined)return difference(+e.target.dataset.diff,-1)
+ if(e.target.dataset.plan!==undefined)return displayPlan(saved[e.target.dataset.plan])
+ const {open,delete:i,pdf}=e.target.dataset
+ if(pdf!==undefined)return downloadProfile(saved[pdf],e.target)
+ if(open!==undefined){checkpoint();load(saved[open])}
+ if(i!==undefined){
+ show('Duft löschen?', '<p>'+escapeText(saved[i].name)+'</p><button id="removeSaved">Endgültig löschen</button>')
+ $('removeSaved').onclick=()=>{
+ if(!storeGallery(saved.filter((_,k)=>k!==+i)))return
+ $('modal').close()
+ if(d.id&&!saved.some(v=>v.id===d.id))delete d.id
+ render();view(true)
+ }
+ }
+}
+let started=false
+readGallery()
+setupGallery()
+setupShelf()
+restoreDraft()
+setupHistory()
+setupProfile()
+collectionGame.start()
+$('balance').onclick=()=>proposeBalance(null,0)
+render()
+started=true
+connect()
+</script><script src="reset.js?v=14"></script><script src="family.js?v=14"></script><script defer src="install.js"></script></html>

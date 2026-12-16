@@ -1,0 +1,142 @@
+SENSE STUDIO   /   VERSION 16
+Dein Duftlabor auf dem Handy
+────────────────────────────────────────────────────────────
+
+Du brauchst einen GitHub-Account, am besten einen Computer zum
+Hochladen und ein Handy mit aktuellem Safari oder Chrome.
+Die entpackten Dateien bilden bereits die fertige Web-App.
+Du brauchst weder ein Terminal noch ein Entwicklerkonto bei Apple
+oder Google. Der Startbildschirm der App öffnet das Labor.
+
+1   DATEIEN VORBEREITEN
+
+    Entpacke Sense-Studio-GitHub.zip. Öffne den entpackten Ordner.
+    Du solltest direkt index.html, app.webmanifest, sw.js und die
+    übrigen Dateien sehen. Alle gehören zusammen. Lass die beiden
+    Dateien pyramid.gz und finds.gz so, wie sie sind.
+
+    Deine Galerie und Sammlung sind persönliche Browserdaten.
+    Sichere vor dem Wechsel in der bisherigen Vorschau beides.
+    • Galerie → Galerie sichern
+    • Sammlung → unten auf Sicherung → Sammlung herunterladen
+    Lege die zwei persönlichen JSON-Dateien separat ab. Lade sie
+    keinesfalls in ein öffentliches GitHub-Repository hoch.
+
+2   PROJEKT AUF GITHUB ANLEGEN
+
+    Öffne https://github.com/new und melde dich an.
+    Verwende beispielsweise sense-studio als Repository name.
+    Mit GitHub Free wählst du für GitHub Pages ein öffentliches
+    Repository (Public). Der Code und die enthaltenen Duftdaten
+    werden dadurch öffentlich. Bei unterstützten kostenpflichtigen
+    Tarifen kann das Repository privat sein. Die Pages-Website ist
+    in der Regel trotzdem öffentlich.
+
+    Lass README, .gitignore und Lizenz bei der Erstellung leer.
+    Klicke auf Create repository.
+
+3   ALLE DATEIEN HOCHLADEN
+
+    Im leeren Repository auf „uploading an existing file“ klicken.
+    Bei einem bestehenden Repository heißt es „Add file“ und
+    „Upload files“. Bei einem bestehenden Projekt zuerst prüfen,
+    ob Dateien gleichen Namens überschrieben würden.
+
+    Markiere im entpackten Ordner alle Dateien mit Strg+A oder
+    auf dem Mac mit Cmd+A. Ziehe die ausgewählten Dateien auf die
+    GitHub-Seite. Lade die einzelnen Dateien in einem Vorgang hoch.
+    Warte, bis alle Uploads abgeschlossen sind. Bestätige mit
+    „Commit changes“ auf dem Hauptbranch, normalerweise main.
+
+    Kontrolle auf der Code-Seite des Repositorys
+    ✓ index.html liegt gleich oben im Hauptverzeichnis.
+    ✓ finds.gz, pyramid.gz, app.webmanifest und sw.js liegen daneben.
+    Wenn nur eine ZIP oder ein Ordner zu sehen ist, fehlen die
+    einzelnen Dateien im Hauptverzeichnis.
+
+4   WEBSITE MIT GITHUB PAGES FREISCHALTEN
+
+    Öffne im Repository Settings → Pages.
+    Wähle im Abschnitt „Build and deployment“ unter „Source“
+    die Option „Deploy from a branch“.
+    Unter „Branch“ wählst du main und den Ordner /(root).
+    Falls dein Hauptbranch anders heißt, wähle seinen Namen.
+    Klicke auf Save. Der erste Aufbau kann einige Minuten dauern.
+
+    Sobald unter Settings → Pages „Visit site“ angezeigt wird,
+    öffne diesen HTTPS-Link auf deinem Handy. Er sieht etwa so aus
+
+    https://DEIN-GITHUB-NAME.github.io/sense-studio/
+
+    Benutze die vom Pages-Menü angezeigte Website. Die Adresse
+    github.com/... führt zur Code-Ansicht und ist zum Installieren
+    ungeeignet.
+
+5   AUF DEM HANDY INSTALLIEREN
+
+    iPhone / iPad
+    • Öffne die veröffentlichte Website direkt in Safari.
+    • Wähle „Teilen“. In manchen Versionen findest du „Teilen“
+      zuerst über das Menü mit den drei Punkten.
+    • Scrolle zu „Zum Home-Bildschirm“. Fehlt die Aktion, prüfe
+      „Aktionen bearbeiten“ am Ende der Liste.
+    • Aktiviere „Als Web-App öffnen“, falls angezeigt.
+      Bestätige mit „Hinzufügen“.
+
+    Android
+    • Öffne die veröffentlichte Website direkt in Chrome.
+    • Im Labor kannst du unten „App installieren“ antippen.
+      Wenn Chrome es anbietet, wähle „Jetzt installieren“.
+    • Alternativ im Chrome-Menü ⋮ auf „Zum Startbildschirm
+      hinzufügen“ → „Installieren“ oder „App installieren“ tippen.
+      Je nach Gerät kann auch nur eine Verknüpfung angeboten werden.
+
+    Tippe jetzt auf das neue Sense-Studio-Symbol. Lass die App beim
+    ersten Öffnen online, bis unten „Offline bereit“ steht. Gehe
+    bei Bedarf einmal in die Sammlung und zurück zum Labor. Ab jetzt
+    funktionieren Labor, Katalog, PDF, Galerie und Sammlung offline,
+    solange das Gerät die Websitedaten behält. Produktlinks brauchen
+    weiterhin Internet. Die App läuft als installierte Web-App (PWA).
+
+6   EIGENE DÜFTE UND FUNDE ÜBERNEHMEN
+
+    Übertrage deine beiden privaten Sicherungen auf das Handy und
+    öffne Sense Studio über das neue Symbol. Dort genügt jeweils
+    • Galerie → Sicherung laden → Galeriedatei wählen und bestätigen
+    • Sammlung → Sicherung → Sicherung laden → Sammlungsdatei wählen
+
+    Entwürfe vorher als Duft in der Galerie speichern. Die App
+    synchronisiert Daten nicht automatisch zwischen Adressen,
+    Browsern und Geräten. Auch auf demselben iPhone kann die
+    installierte App einen eigenen Speicher haben. Vor dem Löschen
+    von Browserdaten, einer Neuinstallation oder einem Gerätewechsel
+    immer beide Sicherungen herunterladen.
+
+WENN ETWAS FEHLT
+
+    404 beim Öffnen — Prüfe main, /(root) und index.html direkt im
+    Hauptverzeichnis. Schau auf GitHub unter Actions, ob die Pages-
+    Veröffentlichung schon erfolgreich abgeschlossen ist.
+
+    Kein Installationsmenü — Öffne den echten HTTPS-Link in Safari
+    oder Chrome, außerhalb des internen Browsers einer Chat-App.
+    Prüfe auch, ob Sense Studio bereits installiert ist.
+
+    Keine Vergleiche oder kein Offline-Modus — Prüfe, ob wirklich
+    alle Dateien hochgeladen sind. Aktualisiere den Browser und
+    lade die Seite mit Internetverbindung erneut. Für die App ist
+    ein aktueller Browser mit Web Workers und DecompressionStream
+    erforderlich.
+
+    Update — Lade später das komplette neue Paket wieder entpackt
+    in dasselbe Repository hoch. Warte die Veröffentlichung ab.
+    Öffne die App online, schließe danach alle Sense-Studio-Fenster
+    und öffne sie wieder. Bei gleicher Adresse bleiben lokale Daten
+    normalerweise erhalten. Vorher sichern.
+
+DATEN UND LIZENZEN
+
+    Der Duftkatalog ist für nichtkommerzielle Nutzung unter
+    CC BY-NC-SA 4.0 enthalten. Belasse die Quellen und Lizenzen
+    im Paket. Weitere Hinweise findest du in credits.html und README.md.
+    Die Mischungen sind Schätzungen und keine geprüften Hautrezepturen.
